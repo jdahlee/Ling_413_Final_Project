@@ -17,3 +17,5 @@ COUNTRY_CODE_COLUMN_TITLE = "Country Code"
 TRAIN_COUNTRY_WORD_FREQUENCY_DATA_FOLDER = "Train_Country_Word_Frequency_Data"
 TEST_COUNTRY_WORD_FREQUENCY_DATA_FOLDER = "Test_Country_Word_Frequency_Data"
 MIN_DOC_FREQ = 5  # How many docs within a country's corpus a word must appear in for us to not prune it
+
+RESULTS_FOLDER = "Results"
