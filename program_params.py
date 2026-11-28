@@ -20,6 +20,11 @@ MIN_DOC_FREQ = 5  # How many docs within a country's corpus a word must appear i
 
 RESULTS_FOLDER = "Results"
 
-MODEL_NAME = "distilbert/distilbert-base-uncased"
-MAX_LENGTH = 100
+FINE_TUNE_MODEL_NAME = "distilbert/distilbert-base-uncased"
+FINE_TUNE_MAX_LENGTH = 100
 FINE_TUNE_EPOCHS = 1
+
+BERT_LR_MODEL_NAME = "distilbert/distilbert-base-uncased"
+TORCH_DEVICE = "cpu"
+BERT_LR_MAX_LENGTH = 100
+BERT_LR_BATCH_SIZE = 8

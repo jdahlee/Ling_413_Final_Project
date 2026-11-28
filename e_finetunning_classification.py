@@ -17,8 +17,8 @@ from transformers import (
 from program_params import (
     CATEGORIZATION_COUNTRIES,
     FINE_TUNE_EPOCHS,
-    MAX_LENGTH,
-    MODEL_NAME,
+    FINE_TUNE_MAX_LENGTH,
+    FINE_TUNE_MODEL_NAME,
     RANDOM_SEED,
     RESULTS_FOLDER,
     TEST_PREPROCESSED_COUNTRY_CORPUS_FOLDER,
@@ -90,14 +90,14 @@ def prepare_datasets():
     return dataset, label2id, id2label, test_labels
 
 
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+tokenizer = AutoTokenizer.from_pretrained(FINE_TUNE_MODEL_NAME)
 
 
 def tokenize_function(examples):
     return tokenizer(
         examples["text"],
         truncation=True,
-        max_length=MAX_LENGTH,
+        FINE_TUNE_MAX_LENGTH=FINE_TUNE_MAX_LENGTH,
     )
 
 
@@ -133,7 +133,7 @@ def train_test_bert_classifier():
 
     print("Loading pretrained model...")
     model = AutoModelForSequenceClassification.from_pretrained(
-        MODEL_NAME,
+        FINE_TUNE_MODEL_NAME,
         num_labels=len(label2id),
         id2label=id2label,
         label2id=label2id,
