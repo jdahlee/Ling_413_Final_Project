@@ -223,3 +223,4 @@ __marimo__/
 .streamlit/secrets.toml
 *Country_Corpus
 *Country_Word_Frequency_Data
+bert_finetune_model
