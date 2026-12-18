@@ -2,8 +2,14 @@ import os
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from datasets import Dataset, DatasetDict
-from sklearn.metrics import accuracy_score, classification_report, f1_score
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+)
 from sklearn.model_selection import train_test_split
 from transformers import (
     AutoModelForSequenceClassification,
@@ -97,7 +103,7 @@ def tokenize_function(examples):
     return tokenizer(
         examples["text"],
         truncation=True,
-        FINE_TUNE_MAX_LENGTH=FINE_TUNE_MAX_LENGTH,
+        max_length=FINE_TUNE_MAX_LENGTH,
     )
 
 
@@ -143,6 +149,7 @@ def train_test_bert_classifier():
     training_args = TrainingArguments(
         output_dir=str(model_output_folder),
         num_train_epochs=FINE_TUNE_EPOCHS,
+        eval_strategy="epoch",
         seed=RANDOM_SEED,
     )
     data_collator = DataCollatorWithPadding(tokenizer=tokenizer)
@@ -175,6 +182,14 @@ def train_test_bert_classifier():
         labels=list(label2id.keys()),
         zero_division=0,
     )
+    confusion_matrix_results = confusion_matrix(
+        true_labels, predicted_labels, labels=list(label2id.keys()), normalize="true"
+    )
+    confusion_matrix_df = pd.DataFrame(
+        confusion_matrix_results,
+        index=list(label2id.keys()),
+        columns=list(label2id.keys()),
+    )
 
     os.makedirs(RESULTS_FOLDER, exist_ok=True)
     results_path = Path(
@@ -183,6 +198,8 @@ def train_test_bert_classifier():
     )
     with open(results_path, "w", encoding="utf-8") as f:
         f.write(report)
+        f.write("\n\n\n")
+        f.write(confusion_matrix_df.to_string())
 
     trainer.save_model(str(model_output_folder))
     tokenizer.save_pretrained(str(model_output_folder))

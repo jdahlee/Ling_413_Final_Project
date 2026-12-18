@@ -2,9 +2,10 @@ import os
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import torch
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report
+from sklearn.metrics import classification_report, confusion_matrix
 from sklearn.preprocessing import StandardScaler
 from transformers import AutoModel, AutoTokenizer
 
@@ -127,6 +128,17 @@ def train_test_bert_embedding_classifier():
         labels=sorted(CATEGORIZATION_COUNTRIES),
         zero_division=0,
     )
+    confusion_matrix_results = confusion_matrix(
+        test_labels,
+        predictions,
+        labels=sorted(CATEGORIZATION_COUNTRIES),
+        normalize="true",
+    )
+    confusion_matrix_df = pd.DataFrame(
+        confusion_matrix_results,
+        index=sorted(CATEGORIZATION_COUNTRIES),
+        columns=sorted(CATEGORIZATION_COUNTRIES),
+    )
 
     os.makedirs(RESULTS_FOLDER, exist_ok=True)
     results_path = Path(
@@ -135,6 +147,8 @@ def train_test_bert_embedding_classifier():
     )
     with open(results_path, "w", encoding="utf-8") as f:
         f.write(report)
+        f.write("\n\n\n")
+        f.write(confusion_matrix_df.to_string())
 
     print(f"Results saved to {results_path}")
 

@@ -1,11 +1,12 @@
 import os
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from scipy.sparse import csr_matrix
 from sklearn.feature_extraction.text import TfidfTransformer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report
+from sklearn.metrics import classification_report, confusion_matrix
 
 from program_params import (
     CATEGORIZATION_COUNTRIES,
@@ -110,6 +111,26 @@ def prepare_test_data(test_dir: Path, vocabulary: list):
     return counts, labels
 
 
+def save_top_terms(classifier, vocabulary, output_path: Path, top_n: int = 50):
+    vocab = np.asarray(vocabulary)
+    classes = classifier.classes_
+    coefs = classifier.coef_
+
+    # Binary classification: sklearn stores a single row of coefficients
+    # for classes_[1]. Positive values favor classes_[1], negative favor classes_[0].
+    if len(classes) == 2:
+        coefs = np.vstack([-coefs[0], coefs[0]])
+
+    with open(output_path, mode="w", encoding="utf-8") as f:
+        for class_label, class_coefs in zip(classes, coefs):
+            top_idx = np.argsort(class_coefs)[::-1][:top_n]
+
+            f.write(f"=== {class_label} ===\n")
+            for rank, idx in enumerate(top_idx, start=1):  # noqa: FURB122
+                f.write(f"{rank:>3}. {vocab[idx]:<30} {class_coefs[idx]:.4f}\n")
+            f.write("\n")
+
+
 def train_test_baseline_classifier():
     print("Beginning country classification...")
 
@@ -141,13 +162,27 @@ def train_test_baseline_classifier():
         labels=classifier.classes_,
         zero_division=0,
     )
+    country_labels = sorted(y_test.unique())
+    confusion_matrix_results = confusion_matrix(
+        y_test, y_pred, labels=country_labels, normalize="true"
+    )
+    confusion_matrix_df = pd.DataFrame(
+        confusion_matrix_results, index=country_labels, columns=country_labels
+    )
 
     os.makedirs(RESULTS_FOLDER, exist_ok=True)
+
+    top_terms_file = "baseline_top_terms.txt"
+    top_terms_path = Path(RESULTS_FOLDER, top_terms_file)
+    save_top_terms(classifier, vocabulary, top_terms_path, top_n=10)
+    print(f"Top terms per country written to {top_terms_path}")
+
     baseline_results_file = "baseline_results.txt"
     baseline_results_path = Path(RESULTS_FOLDER, baseline_results_file)
     with open(baseline_results_path, mode="w") as file:
         file.write(report)
-
+        file.write("\n\n\n")
+        file.write(confusion_matrix_df.to_string())
     print(
         f"Finished baseline country classification, results output to {baseline_results_path}"
     )
